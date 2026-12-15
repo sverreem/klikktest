@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Legger ut en ny versjon på GitHub.
-#   ./publish.sh "Hva er nytt"              -> appene (Mac og Windows) oppdaterer seg selv
-#   ./publish.sh "Hva er nytt" --release    -> lager også ny .dmg og Setup.exe som nedlasting
+#   ./publish.sh "Hva er nytt"
+# Lager en release med ny .dmg og Setup.exe, og appene (Mac og Windows) oppdaterer seg selv.
 # Husk å øke tallet i VERSION først.
-# Endrer du src/main.js (Mac) eller windows/*.cs, øk SHELL_VERSION der og bruk --release.
+# Endrer du src/main.js (Mac) eller windows/*.cs, øk SHELL_VERSION der.
 set -e
 cd "$(dirname "$0")"
 GH=~/.local/bin/gh
@@ -18,7 +18,9 @@ put() { # put <lokal fil> <sti i repo>
   $GH api "${args[@]}" --silent
 }
 
-if [[ "$2" == "--release" ]]; then
+if $GH release view "v$VERSION" --repo "$REPO" >/dev/null 2>&1; then
+  echo "Release v$VERSION finnes allerede - hopper over den"
+else
   ./make-dmg.sh >/dev/null
   ./build-windows.sh >/dev/null
   $GH release create "v$VERSION" Klikktest.dmg Klikktest-Setup.exe --repo "$REPO" \
