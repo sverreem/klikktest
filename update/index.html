@@ -197,7 +197,7 @@
   <div class="stats">
     <div class="stat"><div class="label">Tid igjen</div><div class="value" id="time">5,0</div></div>
     <div class="stat"><div class="label">Klikk</div><div class="value" id="clicks">0</div></div>
-    <div class="stat"><div class="label">Klikk per sekund</div><div class="value" id="cps">0,0</div></div>
+    <div class="stat"><div class="label">Klikk per sekund</div><div class="value" id="cps">0,00</div></div>
   </div>
 
   <div id="pad">
@@ -255,7 +255,7 @@
     pad.classList.remove('running', 'done');
     $('time').textContent = fmt(duration);
     $('clicks').textContent = '0';
-    $('cps').textContent = '0,0';
+    $('cps').textContent = '0,00';
     $('bigCount').textContent = 'Klikk';
     $('hint').textContent = 'Klikk her eller trykk mellomrom for å starte';
     $('progress').style.width = '0%';
@@ -266,7 +266,7 @@
     const elapsed = (performance.now() - start) / 1000;
     const left = Math.max(0, duration - elapsed);
     $('time').textContent = fmt(left);
-    $('cps').textContent = fmt(elapsed > 0.05 ? clicks / elapsed : 0);
+    $('cps').textContent = fmt(elapsed > 0.05 ? clicks / elapsed : 0, 2);
     $('progress').style.width = Math.min(100, elapsed / duration * 100) + '%';
     if (left <= 0) return finish();
     raf = requestAnimationFrame(tick);
@@ -276,7 +276,7 @@
     state = 'done'; doneAt = performance.now();
     const cps = clicks / duration;
     $('time').textContent = '0,0';
-    $('cps').textContent = fmt(cps);
+    $('cps').textContent = fmt(cps, 2);
     $('progress').style.width = '100%';
     $('rCps').textContent = fmt(cps, 2);
     $('rSub').textContent = `${clicks} klikk på ${duration} sekund${duration === 1 ? '' : 'er'}`;
