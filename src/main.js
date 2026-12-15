@@ -3,7 +3,7 @@ ObjC.import('WebKit');
 
 // Øk SHELL_VERSION bare når denne fila (selve vinduet) endres.
 // Da må brukerne laste ned ny .dmg; ellers holder det å oppdatere index.html.
-var SHELL_VERSION = 1;
+var SHELL_VERSION = 2;
 
 var win, web, delegate, bridge;
 
