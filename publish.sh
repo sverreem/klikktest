@@ -22,7 +22,7 @@ if [[ "$2" == "--dmg" ]] || ! $GH release view --repo "$REPO" >/dev/null 2>&1; t
 fi
 
 # Kildekode (så alt ligger trygt på GitHub)
-for f in src/index.html src/main.js build.sh make-dmg.sh publish.sh VERSION REPO; do put "$f" "$f"; done
+for f in icon/draw-icon.js src/index.html src/main.js build.sh make-dmg.sh publish.sh VERSION REPO; do put "$f" "$f"; done
 MANIFEST=$(mktemp)
 # Oppdateringen appene henter
 put src/index.html update/index.html
