@@ -33,7 +33,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", sans-serif;
     background:
       radial-gradient(600px 300px at 0% 0%, rgba(255,138,61,.10), transparent 70%),
       radial-gradient(600px 300px at 100% 100%, rgba(47,139,255,.10), transparent 70%),
@@ -47,6 +47,7 @@
     padding: 40px 28px 24px;
     gap: 20px;
   }
+  html.windows body { padding-top: 24px; } /* Windows har vanlig tittellinje */
   header { display: flex; align-items: baseline; justify-content: space-between; }
   h1 {
     font-size: 24px; font-weight: 750; letter-spacing: -.02em;
@@ -356,6 +357,8 @@
 
   // ---------- Oppdateringer fra GitHub ----------
   const K = window.KLIKKTEST || {};
+  const WIN = K.platform === 'windows';
+  if (WIN) document.documentElement.classList.add('windows');
   if (K.webVersion) $('version').textContent = '· v' + K.webVersion;
 
   function toast(text, btnText, onBtn) {
@@ -375,7 +378,8 @@
   }
 
   function native(msg) {
-    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.klikktest;
+    if (window.chrome && window.chrome.webview) return window.chrome.webview.postMessage(msg);  // Windows
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.klikktest;  // Mac
     if (h) h.postMessage(msg);
   }
 
@@ -385,10 +389,11 @@
     const m = await (await fetch(base + 'manifest.json?t=' + Date.now(), { cache: 'no-store' })).json();
     if (cmpVersion(m.version, K.webVersion) <= 0) return;
 
-    if ((m.minShell || 1) > K.shellVersion) {
+    const minShell = WIN ? (m.minShellWindows || 1) : (m.minShell || 1);
+    if (minShell > K.shellVersion) {
       // Større endring: må installere ny .dmg
       toast(`Versjon ${m.version} er klar`, 'Last ned', () =>
-        native({ type: 'open', url: `https://github.com/${K.repo}/releases/latest/download/Klikktest.dmg` }));
+        native({ type: 'open', url: `https://github.com/${K.repo}/releases/latest/download/${WIN ? 'Klikktest-Setup.exe' : 'Klikktest.dmg'}` }));
       return;
     }
     // Liten endring: hent ny side og installer den med en gang (men ikke midt i en runde)
