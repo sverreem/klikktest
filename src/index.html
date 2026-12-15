@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Klikktest</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #86868b;
+    --line: #e5e5ea;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10,132,255,.10);
+    --good: #30d158;
+    --pad-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161618;
+      --card: #222225;
+      --text: #f5f5f7;
+      --muted: #8e8e93;
+      --line: #333336;
+      --accent-soft: rgba(10,132,255,.18);
+      --pad-shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 28px 24px;
+    gap: 20px;
+  }
+  header { display: flex; align-items: baseline; justify-content: space-between; }
+  h1 { font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+  .best { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .best b { color: var(--text); font-weight: 600; }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmented button {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 0;
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+  }
+  .segmented button.active {
+    background: var(--card);
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    font-weight: 600;
+  }
+  .segmented.locked button { cursor: default; opacity: .45; }
+  .segmented.locked button.active { opacity: 1; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--pad-shadow);
+  }
+  .stat .label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .stat .value {
+    font-size: 28px; font-weight: 650; letter-spacing: -.02em;
+    font-variant-numeric: tabular-nums; margin-top: 2px;
+  }
+
+  #pad {
+    flex: 1;
+    min-height: 220px;
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: var(--pad-shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform .06s ease;
+  }
+  #pad:active { transform: scale(.995); }
+  #pad.running { background: var(--accent-soft); }
+  #pad.done { cursor: default; }
+  .progress {
+    position: absolute; left: 0; bottom: 0; height: 4px;
+    background: var(--accent); width: 0%;
+  }
+  .big { font-size: 64px; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+  .hint { font-size: 15px; color: var(--muted); margin-top: 10px; }
+  .ripple {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: var(--accent); opacity: .25;
+    width: 16px; height: 16px; margin: -8px 0 0 -8px;
+    animation: ripple .45s ease-out forwards;
+  }
+  @keyframes ripple { to { transform: scale(7); opacity: 0; } }
+
+  .result { display: none; text-align: center; }
+  #pad.done .result { display: block; }
+  #pad.done .live { display: none; }
+  .result .cps { font-size: 64px; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .result .unit { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .result .sub { font-size: 15px; margin-top: 14px; }
+  .badge {
+    display: inline-block; margin-top: 12px;
+    font-size: 12px; font-weight: 600; color: #fff;
+    background: var(--good); border-radius: 99px; padding: 4px 10px;
+    visibility: hidden;
+  }
+  .badge.show { visibility: visible; }
+  .again {
+    display: inline-block; margin-top: 18px;
+    font: inherit; font-size: 14px; font-weight: 600;
+    color: #fff; background: var(--accent);
+    border: 0; border-radius: 99px; padding: 9px 22px; cursor: pointer;
+  }
+  .again:disabled { opacity: .4; cursor: default; }
+  footer { font-size: 12px; color: var(--muted); text-align: center; }
+  footer a { color: var(--muted); cursor: pointer; text-decoration: underline; }
+  .version { opacity: .7; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 20px);
+    display: flex; align-items: center; gap: 12px;
+    background: var(--text); color: var(--bg);
+    font-size: 13px; font-weight: 500;
+    padding: 9px 10px 9px 16px; border-radius: 99px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.18);
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button {
+    font: inherit; font-weight: 600; border: 0; cursor: pointer;
+    background: var(--accent); color: #fff; border-radius: 99px; padding: 5px 12px;
+  }
+  .toast .x { background: transparent; color: inherit; opacity: .6; padding: 5px 6px; }
+  .toast .x:hover { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Klikktest</h1>
+    <div class="best">Rekord: <b id="best">–</b></div>
+  </header>
+
+  <div class="segmented" id="durations"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Tid igjen</div><div class="value" id="time">5,0</div></div>
+    <div class="stat"><div class="label">Klikk</div><div class="value" id="clicks">0</div></div>
+    <div class="stat"><div class="label">Klikk per sekund</div><div class="value" id="cps">0,0</div></div>
+  </div>
+
+  <div id="pad">
+    <div class="live">
+      <div class="big" id="bigCount" style="text-align:center">Klikk</div>
+      <div class="hint" id="hint" style="text-align:center">Klikk her for å starte</div>
+    </div>
+    <div class="result">
+      <div class="cps" id="rCps">0,0</div>
+      <div class="unit">klikk per sekund</div>
+      <div class="sub" id="rSub"></div>
+      <div><span class="badge" id="badge">Ny rekord!</span></div>
+      <button class="again" id="again">Prøv igjen</button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <footer>Klikk med musen eller trykk mellomrom · Enter starter på nytt · <a id="reset">Nullstill rekorder</a> <span class="version" id="version"></span></footer>
+  <div class="toast" id="toast"><span id="toastText"></span><button id="toastBtn" hidden></button><button class="x" id="toastX" title="Lukk">✕</button></div>
+
+<script>
+  const DURATIONS = [1, 5, 10, 15, 30, 60];
+  const $ = id => document.getElementById(id);
+  const fmt = (n, d = 1) => n.toFixed(d).replace('.', ',');
+
+  let duration = Number(localStorage.getItem('duration')) || 5;
+  let state = 'idle';        // idle | running | done
+  let clicks = 0, start = 0, raf = 0, doneAt = 0;
+  let records = JSON.parse(localStorage.getItem('records') || '{}');
+
+  // Varighetsknapper
+  const seg = $('durations');
+  DURATIONS.forEach(d => {
+    const b = document.createElement('button');
+    b.textContent = d + ' s';
+    b.onclick = () => { if (state === 'running') return; duration = d; localStorage.setItem('duration', d); reset(); };
+    b.dataset.d = d;
+    seg.appendChild(b);
+  });
+
+  function renderDurations() {
+    [...seg.children].forEach(b => b.classList.toggle('active', Number(b.dataset.d) === duration));
+    seg.classList.toggle('locked', state === 'running');
+  }
+
+  function renderBest() {
+    const r = records[duration];
+    $('best').textContent = r ? `${fmt(r.cps, 2)} KPS (${r.clicks} klikk)` : '–';
+  }
+
+  function reset() {
+    cancelAnimationFrame(raf);
+    state = 'idle'; clicks = 0;
+    const pad = $('pad');
+    pad.classList.remove('running', 'done');
+    $('time').textContent = fmt(duration);
+    $('clicks').textContent = '0';
+    $('cps').textContent = '0,0';
+    $('bigCount').textContent = 'Klikk';
+    $('hint').textContent = 'Klikk her eller trykk mellomrom for å starte';
+    $('progress').style.width = '0%';
+    renderDurations(); renderBest();
+  }
+
+  function tick() {
+    const elapsed = (performance.now() - start) / 1000;
+    const left = Math.max(0, duration - elapsed);
+    $('time').textContent = fmt(left);
+    $('cps').textContent = fmt(elapsed > 0.05 ? clicks / elapsed : 0);
+    $('progress').style.width = Math.min(100, elapsed / duration * 100) + '%';
+    if (left <= 0) return finish();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function finish() {
+    state = 'done'; doneAt = performance.now();
+    const cps = clicks / duration;
+    $('time').textContent = '0,0';
+    $('cps').textContent = fmt(cps);
+    $('progress').style.width = '100%';
+    $('rCps').textContent = fmt(cps, 2);
+    $('rSub').textContent = `${clicks} klikk på ${duration} sekund${duration === 1 ? '' : 'er'}`;
+
+    const prev = records[duration];
+    const isRecord = clicks > 0 && (!prev || clicks > prev.clicks);
+    if (isRecord) {
+      records[duration] = { clicks, cps };
+      localStorage.setItem('records', JSON.stringify(records));
+    }
+    $('badge').classList.toggle('show', isRecord);
+
+    const pad = $('pad');
+    pad.classList.remove('running');
+    pad.classList.add('done');
+    // Kort pause så et ekstra klikk ikke starter ny runde ved et uhell
+    const again = $('again');
+    again.disabled = true;
+    setTimeout(() => again.disabled = false, 700);
+    renderDurations(); renderBest();
+  }
+
+  // x/y er posisjon i feltet; uten posisjon (tastetrykk) blir ringen midt i feltet
+  function ripple(x, y) {
+    const pad = $('pad');
+    const r = pad.getBoundingClientRect();
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.left = (x == null ? r.width / 2 : x - r.left) + 'px';
+    s.style.top = (y == null ? r.height / 2 : y - r.top) + 'px';
+    pad.appendChild(s);
+    setTimeout(() => s.remove(), 460);
+  }
+
+  function hit(x, y) {
+    if (state === 'done') return;
+    if (state === 'idle') {
+      state = 'running'; clicks = 0; start = performance.now();
+      $('pad').classList.add('running');
+      $('hint').textContent = 'Fortsett å klikke!';
+      renderDurations();
+      raf = requestAnimationFrame(tick);
+    }
+    clicks++;
+    $('clicks').textContent = clicks;
+    $('bigCount').textContent = clicks;
+    ripple(x, y);
+  }
+
+  $('pad').addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    hit(e.clientX, e.clientY);
+  });
+
+  $('again').addEventListener('click', e => { e.stopPropagation(); reset(); });
+  $('again').addEventListener('mousedown', e => e.stopPropagation());
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (state === 'done') {
+      // Enter, eller mellomrom etter en kort pause, starter ny runde
+      if (!e.repeat && performance.now() - doneAt > 700) reset();
+      return;
+    }
+    // Mellomrom teller som klikk. Å holde tasten nede teller ikke.
+    if (e.key === ' ' && !e.repeat) hit();
+  });
+  // Hindrer at mellomrom «trykker» på en knapp som har fokus
+  document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+  $('reset').addEventListener('click', () => {
+    records = {}; localStorage.removeItem('records'); renderBest();
+  });
+
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  reset();
+
+  // ---------- Oppdateringer fra GitHub ----------
+  const K = window.KLIKKTEST || {};
+  if (K.webVersion) $('version').textContent = '· v' + K.webVersion;
+
+  function toast(text, btnText, onBtn) {
+    $('toastText').textContent = text;
+    const b = $('toastBtn');
+    b.hidden = !btnText;
+    b.textContent = btnText || '';
+    b.onclick = onBtn || null;
+    $('toast').classList.add('show');
+  }
+  $('toastX').onclick = () => $('toast').classList.remove('show');
+
+  function cmpVersion(a, b) {
+    const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+    for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0 ? 1 : -1; }
+    return 0;
+  }
+
+  function native(msg) {
+    const h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.klikktest;
+    if (h) h.postMessage(msg);
+  }
+
+  async function checkForUpdate() {
+    if (!K.repo) return;
+    const base = `https://raw.githubusercontent.com/${K.repo}/main/update/`;
+    const m = await (await fetch(base + 'manifest.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (cmpVersion(m.version, K.webVersion) <= 0) return;
+
+    if ((m.minShell || 1) > K.shellVersion) {
+      // Større endring: må installere ny .dmg
+      toast(`Versjon ${m.version} er klar`, 'Last ned', () =>
+        native({ type: 'open', url: `https://github.com/${K.repo}/releases/latest/download/Klikktest.dmg` }));
+      return;
+    }
+    // Liten endring: hent ny side og installer den med en gang (men ikke midt i en runde)
+    const html = await (await fetch(base + 'index.html?t=' + Date.now(), { cache: 'no-store' })).text();
+    const install = () => native({ type: 'install', version: m.version, html });
+    if (state === 'running') {
+      const wait = setInterval(() => { if (state !== 'running') { clearInterval(wait); install(); } }, 500);
+    } else install();
+  }
+
+  if (K.justUpdated) {
+    toast(`Oppdatert til versjon ${K.webVersion} 🎉`);
+    setTimeout(() => $('toast').classList.remove('show'), 4000);
+  } else {
+    checkForUpdate().catch(() => {});  // ingen nett? Da prøver vi neste gang
+  }
+</script>
+</body>
+</html>
