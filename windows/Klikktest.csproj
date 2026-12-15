@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Windows-versjonen av Klikktest.
+    .NET Framework 4.8 følger med alle Windows 10/11, så brukerne trenger ikke installere noe ekstra.
+    Bygges fra Mac med:  ./build-windows.sh
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Klikktest</AssemblyName>
+    <RootNamespace>Klikktest</RootNamespace>
+    <ApplicationIcon>Klikktest.ico</ApplicationIcon>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Version>1.0.0</Version>
+    <Product>Klikktest</Product>
+    <Company>sverreem</Company>
+    <Copyright>sverreem</Copyright>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <WebView2Version>1.0.4402.50</WebView2Version>
+    <WV2>$(NuGetPackageRoot)microsoft.web.webview2/$(WebView2Version)/</WV2>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="$(WebView2Version)" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+  <!-- Alt pakkes inn i én .exe; installeringen pakker det ut igjen -->
+  <ItemGroup>
+    <EmbeddedResource Include="../src/index.html" LogicalName="index.html" />
+    <EmbeddedResource Include="Klikktest.ico" LogicalName="Klikktest.ico" />
+    <EmbeddedResource Include="$(WV2)lib/net462/Microsoft.Web.WebView2.Core.dll" LogicalName="Microsoft.Web.WebView2.Core.dll" />
+    <EmbeddedResource Include="$(WV2)lib/net462/Microsoft.Web.WebView2.WinForms.dll" LogicalName="Microsoft.Web.WebView2.WinForms.dll" />
+    <EmbeddedResource Include="$(WV2)runtimes/win-x64/native/WebView2Loader.dll" LogicalName="loader-x64.dll" />
+    <EmbeddedResource Include="$(WV2)runtimes/win-x86/native/WebView2Loader.dll" LogicalName="loader-x86.dll" />
+    <EmbeddedResource Include="$(WV2)runtimes/win-arm64/native/WebView2Loader.dll" LogicalName="loader-arm64.dll" />
+  </ItemGroup>
+</Project>
